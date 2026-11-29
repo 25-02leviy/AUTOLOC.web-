@@ -1,0 +1,298 @@
+/* =============================================================================
+   src/components/cardP.css
+   =============================================================================
+   STYLES DE LA CARTE VÉHICULE (CardP) AVEC CADRE ANIMÉ ET OMBRE DORÉE
+
+   ARCHITECTURE GRAPHIQUE :
+   - Fond de carte       : #fffef4  (ivoire clair chaud)
+   - Lignes de cadre     : #09090b  (lignes noires animées au survol)
+   - Ligne d'ombre sous  : #a57b0a  (or/ambre — placé en bas de la ligne noire)
+   - Typographie         : "OCR A Extended", monospace (rendu unifié et technique)
+   - Textes              : #09090b (titres/prix), #5e5a50 (détails/catégories)
+   - Image centrale      : Photo réelle du véhicule (base64/URL) ou silhouette SVG
+   ============================================================================= */
+
+/* ---------------------------------------------------------------------------
+   1. CONTENEUR GLOBAL D'UNE CARTE
+   Permet d'aligner les cartes côte à côte dans une grille flex-wrap
+   --------------------------------------------------------------------------- */
+.product-card {
+  display: inline-block;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   2. CORPS DE LA CARTE (.card)
+   - Dimensions fixes : 250px de large x 500px de haut
+   - padding : 24px
+   - Position relative indispensable pour ancrer les lignes animées absolues
+   --------------------------------------------------------------------------- */
+.product-card .card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 250px;
+  height: 500px;
+  padding: 24px 20px;
+  margin-top: 15%;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fffef4;
+
+  /* Ombre subtile par défaut pour détacher la carte du fond blanc de la page */
+  box-shadow: 0 0 0 1px #e4dfd2, 0 14px 28px -14px rgba(42, 20, 0, 0.25);
+
+  /* Transition fluide lors du survol (mouvement vertical) */
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Mouvement au survol : la carte s'élève légèrement de 5px */
+.product-card .card:hover {
+  transform: translateY(-5px);
+  /* Ombre générale légèrement accentuée avec une lueur dorée douce */
+  box-shadow: 0 0 0 1px #d6cebc, 0 18px 32px -10px rgba(165, 123, 10, 0.22);
+}
+
+/* ---------------------------------------------------------------------------
+   3. LES 4 LIGNES NOIRES ANIMÉES (.line)
+   - Elles démarrent invisibles (taille 0)
+   - Elles se déploient au survol de la carte
+   - Couleur de la ligne : #09090b (noir profond)
+   --------------------------------------------------------------------------- */
+.product-card .line {
+  position: absolute;
+  display: block;
+  z-index: 2;
+  background: #09090b;         /* Ligne noire de l'effet de cadre */
+  transition: all 0.4s ease;
+  pointer-events: none;        /* Ne bloque pas les clics de la souris */
+}
+
+/* Ligne HAUT : démarre au coin haut-gauche et glisse vers la droite */
+.product-card .top {
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 2px;
+}
+
+/* Ligne DROITE : démarre au coin haut-droit et descend (délai 0.15s) */
+.product-card .right {
+  inset: 0 0 auto auto;
+  width: 2px;
+  height: 0;
+  transition-delay: 0.15s;
+}
+
+/* Ligne BAS : démarre au coin bas-droit et glisse vers la gauche (délai 0.3s) */
+.product-card .bottom {
+  inset: auto 0 0 auto;
+  width: 0;
+  height: 2px;
+  transition-delay: 0.3s;
+}
+
+/* ---------------------------------------------------------------------------
+   NOUVEAU — LIGNE COULEUR OR SOUS LA LIGNE NOIRE DU BAS (EFFET OMBRE)
+   Le pseudo-élément ::after crée la ligne couleur or (#a57b0a) directement
+   en dessous de la ligne noire du bas.
+   Elle se déploie simultanément avec la ligne noire, avec une lueur dorée !
+   --------------------------------------------------------------------------- */
+.product-card .bottom::after {
+  content: "";
+  position: absolute;
+  top: 100%;                  /* Se colle exactement SOUS la ligne noire */
+  left: 0;
+  width: 100%;
+  height: 2px;                /* Épaisseur de la ligne d'ombre dorée */
+  background: #a57b0a;        /* Couleur or (#a57b0a) demandée */
+  box-shadow: 0 3px 10px rgba(165, 123, 10, 0.7); /* Lueur dorée comme une ombre */
+}
+
+/* Ligne GAUCHE : démarre au coin bas-gauche et remonte (délai 0.45s) */
+.product-card .left {
+  inset: auto auto 0 0;
+  width: 2px;
+  height: 0;
+  transition-delay: 0.45s;
+}
+
+/* Déploiement des lignes horizontales à 100% de la largeur lors du survol */
+.product-card .card:hover .top,
+.product-card .card:hover .bottom {
+  width: 100%;
+}
+
+/* Déploiement des lignes verticales à 100% de la hauteur lors du survol */
+.product-card .card:hover .right,
+.product-card .card:hover .left {
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   4. SECTION SUPÉRIEURE (.product-card__top)
+   - Catégorie + badge statut à gauche
+   - Tarif journalier en USD ($) à droite
+   --------------------------------------------------------------------------- */
+.product-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.product-card__top-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Libellé de la catégorie avec police technique unifiée */
+.product-card__category {
+  font-family: "OCR A Extended", "Share Tech Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #5e5a50;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Badge de statut épuré et stylisé */
+.card-badge {
+  display: inline-block;
+  font-family: "OCR A Extended", "Share Tech Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.card-badge--success {
+  background: rgba(22, 101, 52, 0.08);
+  color: #166534;
+  border: 1px solid rgba(22, 101, 52, 0.25);
+}
+
+.card-badge--warning {
+  background: rgba(165, 123, 10, 0.12);
+  color: #a57b0a;
+  border: 1px solid rgba(165, 123, 10, 0.35);
+}
+
+.card-badge--danger {
+  background: rgba(185, 28, 28, 0.08);
+  color: #b91c1c;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+}
+
+.card-badge--accent {
+  background: rgba(37, 99, 235, 0.08);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+
+.card-badge--secondary {
+  background: rgba(100, 100, 100, 0.08);
+  color: #5e5a50;
+  border: 1px solid rgba(100, 100, 100, 0.25);
+}
+
+/* Prix journalier en USD ($) */
+.product-card__price {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: "OCR A Extended", "Share Tech Mono", monospace;
+  color: #09090b;
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------------------
+   5. SECTION CENTRALE : PHOTO DU VÉHICULE
+   Prend place au milieu de chaque carte (upload obligatoire lors de l'ajout)
+   --------------------------------------------------------------------------- */
+.product-card__image-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  margin: 14px 0;
+  background: #f4ede1;        /* Cadre ivoire doux contrasté */
+  border: 1px solid #e7ded0;
+  min-height: 160px;
+  max-height: 210px;
+}
+
+/* Image réelle uploadée par l'utilisateur */
+.product-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.product-card .card:hover .product-card__image {
+  transform: scale(1.04);
+}
+
+/* Silhouette de remplacement si pas encore de photo */
+.product-card__image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.product-card__image-placeholder svg {
+  width: 85px;
+  opacity: 0.5;
+}
+
+.placeholder-text {
+  font-family: "OCR A Extended", monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: #8c8577;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------
+   6. SECTION INFÉRIEURE : TITRE ET DESCRIPTION TECHNIQUE
+   --------------------------------------------------------------------------- */
+.product-card__content {
+  margin-bottom: 2px;
+}
+
+/* Titre : Marque + Modèle en typographie OCR A Extended unifiée */
+.product-card__title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: "OCR A Extended", "Share Tech Mono", monospace;
+  color: #09090b;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+/* Description : Immatriculation • Année • Énergie • Nombre de places */
+.product-card__description {
+  margin: 0;
+  color: #5e5a50;
+  font-size: 11px;
+  line-height: 1.45;
+  font-family: "OCR A Extended", "Share Tech Mono", monospace;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}

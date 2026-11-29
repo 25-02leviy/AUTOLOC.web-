@@ -1,0 +1,17 @@
+# Environment variables
+# backend/.env 
+# envoye expres(LEVIY)
+frontend/.env
+
+# Dependencies
+backend/node_modules/
+frontend/node_modules/
+
+# Build
+frontend/dist/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
