@@ -73,6 +73,20 @@ export function useFetch(apiCall, selectData = defaultSelect) {
     };
   }, [loadData]);
 
+  // Recharge les données après une écriture API; le délai regroupe les écritures rapprochées.
+  useEffect(() => {
+    let refreshTimer;
+    const refreshAfterWrite = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => loadData(), 100);
+    };
+    window.addEventListener("app:data-changed", refreshAfterWrite);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      window.removeEventListener("app:data-changed", refreshAfterWrite);
+    };
+  }, [loadData]);
+
   // Fonction permettant de rafraîchir manuellement les données
   const reFetch = useCallback(() => {
     return loadData(() => true);

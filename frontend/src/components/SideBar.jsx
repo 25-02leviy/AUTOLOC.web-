@@ -135,7 +135,7 @@ export function SideBar({ toggleSidebar, sidebarOpen }) {
 
       <div className="sidebar-section-divider">
         <span>NAVIGATION GLOBALE</span>
-        <button
+        {/* <button
           type="button"
           onClick={toggleSidebar}
           className="btn-toggle-menu"
@@ -145,7 +145,7 @@ export function SideBar({ toggleSidebar, sidebarOpen }) {
           title="Afficher/masquer menu"
         >
           <Menu size={15} />
-        </button>
+        </button> */}
       </div>
 
       {/* --- LISTE DES LIENS DE NAVIGATION (SCROLL INTERACTIF) --- */}
@@ -185,7 +185,7 @@ export function SideBar({ toggleSidebar, sidebarOpen }) {
       <div className="sidebar-footer">
         <div className="footer-sysinfo">
           <span>HOST: SECURE_LOCAL_NODE</span>
-          <span>VERS: 3.8_OCT_EXT</span>
+          <span>VERS: 3.8_JANVIER_EXT</span>
         </div>
       </div>
     </aside>

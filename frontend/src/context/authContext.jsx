@@ -85,7 +85,8 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token");
     localStorage.removeItem("current_user");
     setUser(null);
-    navigate("/login");
+    // Remplace la page protégée dans l'historique pour éviter d'y revenir avec « retour ».
+    navigate("/login", { replace: true });
   };
 
   // ---------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 # CarRentalApp
 
 Application de gestion d'une agence de location de véhicules. Le dépôt contient une interface React/Vite dans `frontend` et une API NestJS/TypeORM dans `backend`.
+Nb : pour un meilleur rendu visuel, lancer avec navigateur a 80% ( crtl + (2+))
 
 ## Prérequis
 
@@ -53,6 +54,7 @@ npm run dev
 ```
 
 Vite affiche l'adresse locale, normalement `http://localhost:5173`. Ouvrez-la dans un navigateur. Le frontend déduit par défaut l'adresse API à partir du nom d'hôte de la page et du port 3000.
+Nb : pour un meilleur rendu visuel, lancer avec navigateur a 80% ( crtl + (2+))
 
 Pour imposer une adresse d'API différente, créez `frontend/.env.local` :
 
@@ -75,6 +77,7 @@ npm run dev
 npm run build
 npm run preview
 ```
+Nb : pour un meilleur rendu visuel, lancer avec navigateur a 80% ( crtl + (2+))
 
 Backend :
 

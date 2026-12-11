@@ -158,7 +158,8 @@ export function ContinuousScrollPage() {
                   title={`Passer directement au module suivant : ${nextSection.label}`}
                 >
                   {/* Texte retiré intentionnellement — seule la flèche reste pour un rendu épuré */}
-                  <ArrowDown size={14} className="divider-arrow" />
+                  {/* dekomante sa ki anba ap afiche on fleche ki montre ke gen yon lot modil anba */}
+                  {/* <ArrowDown size={14} className="divider-arrow" /> */}
                 </button>
                 <div className="divider-line"></div>
               </div>

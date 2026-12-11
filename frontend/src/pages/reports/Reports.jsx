@@ -127,7 +127,7 @@ export function Reports() {
           <span className="page-pretitle">// ANALYSE DE RENTABILITÉ ET AUDIT D'ACTIVITÉ</span>
           <h2 className="page-title">RAPPORTS & STATISTIQUES AVANCÉES</h2>
         </div>
-        <div className="d-flex gap-2 no-print">
+        <div className="page-header-actions no-print">
           <button type="button" className="btn btn-secondary" onClick={exportAllStatsCSV}>
             <Download size={15} className="me-1" /> Export Tableur CSV
           </button>

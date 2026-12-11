@@ -1129,7 +1129,7 @@ a:hover {
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   margin-top: 24px;
 }
 
@@ -1155,7 +1155,7 @@ a:hover {
 .page-header-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
 }
 
 .page-header-actions .btn {
@@ -1335,6 +1335,12 @@ a:hover {
 .modal-body {
   padding: 20px;
   overflow-y: auto;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 /* ==============================================================

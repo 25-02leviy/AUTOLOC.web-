@@ -52,6 +52,10 @@ async function request(path, options = {}) {
     error.response = { status: response.status, data };
     throw error;
   }
+  // Signale une écriture réussie pour que les modules déjà affichés actualisent leurs données.
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(String(fetchOptions.method || "GET").toUpperCase())) {
+    window.dispatchEvent(new Event("app:data-changed"));
+  }
   return data;
 }
 
@@ -502,6 +506,23 @@ const api = {
       const totalRevenue = payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
       const totalExpenses = expenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
       const activeRentals = rentals.filter((rental) => rental.status === "EN_COURS").length;
+      // Regroupe les contrats selon leur date de début, puis prépare les douze derniers mois.
+      const rentalCountsByMonth = new Map();
+      for (const rental of rentals) {
+        const date = String(rental.startDate || "").slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(date)) {
+          rentalCountsByMonth.set(date, (rentalCountsByMonth.get(date) || 0) + 1);
+        }
+      }
+      const currentMonth = new Date();
+      const rentalsByPeriod = Array.from({ length: 12 }, (_, index) => {
+        const monthDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 11 + index, 1);
+        const key = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, "0")}`;
+        return {
+          period: new Intl.DateTimeFormat("fr-FR", { month: "short", year: "2-digit" }).format(monthDate),
+          count: rentalCountsByMonth.get(key) || 0,
+        };
+      });
       const monthly = new Map();
       for (const entry of [...payments, ...expenses]) {
         const date = String(entry.paymentDate || entry.date || "").slice(0, 7);
@@ -525,7 +546,7 @@ const api = {
         },
         charts: {
           monthlyRevenue: [...monthly.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-6).map(([, item]) => item),
-          rentalsByPeriod: [{ period: "En cours", count: activeRentals }],
+          rentalsByPeriod,
         },
         alerts: vehicles
           .filter((vehicle) => vehicle.status === "EN_MAINTENANCE" || ["En révision", "Moyen"].includes(vehicle.condition))

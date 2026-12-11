@@ -72,11 +72,12 @@ export function Suppliers() {
   const columns = [
     {
       key: "name",
-      label: "Raison Sociale",
+      label: "Nom de la boîte / Personne ( Contact )",
+
       render: (_, s) => (
         <div>
           <strong>{s.name}</strong>
-          <small className="d-block text-muted">{s.contact}</small>
+          {s.contact && <small className="text-muted"> ({s.contact})</small>}
         </div>
       ),
     },

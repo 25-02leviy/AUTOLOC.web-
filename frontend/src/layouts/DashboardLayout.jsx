@@ -31,8 +31,8 @@ export function DashboardLayout() {
     return <LoadingState message="Initialisation du système de gestion de flotte..." />;
   }
 
-  // Sécurité d'accès : redirection vers la page de connexion si aucune session
-  if (!localStorage.getItem("token") && !user) {
+  // Protège aussi les retours arrière : sans token ou utilisateur validé, seul le login reste accessible.
+  if (!localStorage.getItem("token") || !user) {
     return <Navigate to="/login" replace />;
   }
 

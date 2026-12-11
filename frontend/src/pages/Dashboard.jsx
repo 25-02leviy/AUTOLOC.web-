@@ -33,8 +33,6 @@ import {
   Tooltip,
   Legend,
   CartesianGrid,
-  AreaChart,
-  Area,
 } from "recharts";
 
 export function Dashboard() {
@@ -212,21 +210,17 @@ export function Dashboard() {
         </CardUI>
 
         <CardUI
-          title="VOLUMÉTRIE DES LOCATIONS PAR PÉRIODE"
-          subtitle="Évolution du nombre de contrats actifs et validés."
+          title="VOLUMÉTRIE MENSUELLE DES LOCATIONS"
+          subtitle="Nombre de contrats créés chaque mois, sur les douze derniers mois."
         >
-          <div style={{ width: "100%", height: 300 }}>
-            <ResponsiveContainer>
-              <AreaChart data={charts.rentalsByPeriod}>
-                <defs>
-                  <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#a57b0a" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#a57b0a" stopOpacity={0.05} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
-                <XAxis dataKey="period" stroke="#18181b" fontFamily="OCR A Extended, monospace" />
-                <YAxis stroke="#18181b" fontFamily="OCR A Extended, monospace" />
+          <div style={{ width: "100%", height: 300, overflowX: "auto", overflowY: "hidden" }}>
+            <div style={{ width: "100%", minWidth: `${(charts.rentalsByPeriod?.length || 0) * 64}px`, height: "100%" }}>
+              <ResponsiveContainer>
+                {/* Axe horizontal : mois; axe vertical : quantité. Le conteneur défile si nécessaire. */}
+                <BarChart data={charts.rentalsByPeriod} margin={{ top: 12, right: 20, bottom: 8, left: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+                  <XAxis dataKey="period" interval={0} height={46} tick={{ fontSize: 10 }} stroke="#18181b" fontFamily="OCR A Extended, monospace" />
+                  <YAxis type="number" allowDecimals={false} width={48} stroke="#18181b" fontFamily="OCR A Extended, monospace" />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "#ffffff",
@@ -234,16 +228,10 @@ export function Dashboard() {
                     fontFamily: "OCR A Extended, monospace",
                   }}
                 />
-                <Area
-                  type="monotone"
-                  dataKey="count"
-                  name="Locations"
-                  stroke="#a57b0a"
-                  fillOpacity={1}
-                  fill="url(#goldGradient)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+                <Bar dataKey="count" name="Locations" fill="#a57b0a" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </CardUI>
       </div>

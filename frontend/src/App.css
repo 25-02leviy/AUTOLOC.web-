@@ -40,8 +40,12 @@
 .filter-controls-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
+}
+
+.filter-controls-row > .btn {
+  margin-top: 20px;
 }
 
 .filter-item {

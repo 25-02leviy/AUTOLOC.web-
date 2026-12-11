@@ -260,7 +260,7 @@
 }
 
 .placeholder-text {
-  font-family: "OCR A Extended", monospace;
+  font-family: "OCR A Extended", "Share Tech Mono", monospace;
   font-size: 9px;
   letter-spacing: 0.1em;
   color: #8c8577;
@@ -292,7 +292,7 @@
   color: #5e5a50;
   font-size: 11px;
   line-height: 1.45;
-  font-family: "OCR A Extended", "Share Tech Mono", monospace;
+  font-family: "OCR A Extended", monospace;
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
 }
