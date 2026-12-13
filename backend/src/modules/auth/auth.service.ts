@@ -84,6 +84,9 @@ export class AuthService {
       password: hashedPassword,
       role: UserRole.ADMIN,
       isActive: '1',
+      // Ce compte est le propriétaire initial de l'application : le service
+      // UsersService s'appuie sur cette valeur pour toujours le laisser actif.
+      isPrimaryAdmin: true,
       tokenVersion: 0,
     });
 

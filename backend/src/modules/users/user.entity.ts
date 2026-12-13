@@ -32,6 +32,11 @@ export class User {
   @Column({ default: "1" })
   isActive!: "0" | "1";
 
+  // Vaut true uniquement pour le compte créé par POST /auth/setup-admin.
+  // Cette marque sert à empêcher sa désactivation ou sa suppression.
+  @Column({ type: 'boolean', default: false })
+  isPrimaryAdmin!: boolean;
+
   // Version de session stockée en base : chaque nouvelle connexion l'incrémente
   // pour rendre inutilisables les JWT émis lors des connexions précédentes.
   @Column({ type: 'int', default: 0 })
