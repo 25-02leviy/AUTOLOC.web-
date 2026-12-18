@@ -506,6 +506,7 @@ export function Rentals() {
                 name: "actualEndDate",
                 label: "Date de retour effective",
                 type: "date",
+                max: dayjs().format("YYYY-MM-DD"),
                 required: true,
               },
               {
@@ -551,10 +552,13 @@ export function Rentals() {
         {activeRental && (
           <div>
             <div className="payment-modal-info mb-3">
-              <span>Montant Total : <strong>{formatCurrency(activeRental.totalAmount)}</strong></span>
-              <span>Déjà Réglé : <strong className="text-success">{formatCurrency(activeRental.paidAmount || 0)}</strong></span>
-              <span>Reste à Payer : <strong className="text-danger">{formatCurrency(remainingForActive)}</strong></span>
+              <span>|  Montant Total : <strong>{formatCurrency(activeRental.totalAmount)}</strong></span>
+              <span> | Déjà Réglé : <strong className="text-success">{formatCurrency(activeRental.paidAmount || 0)}</strong></span>
+              <span> | Reste à Payer : <strong className="text-danger">{formatCurrency(remainingForActive)} </strong>|</span>
             </div>
+            {/* separete */}
+<div className="section-transitional-divider1"></div>
+  {/* separete */}
             <ReusableForm
               fields={[
                 {
@@ -584,7 +588,7 @@ export function Rentals() {
                   requiredWhen: (data) => data.paymentMethod !== "Espèces",
                   helperText: "Obligatoire pour tous les modes sauf les espèces.",
                 },
-                { name: "date", label: "Date du paiement", type: "date", required: true },
+                { name: "date", label: "Date du paiement", type: "date", max: dayjs().format("YYYY-MM-DD"), required: true },
               ]}
               initialData={{
                 amount: remainingForActive,
@@ -605,3 +609,6 @@ export function Rentals() {
 }
 
 export default Rentals;
+
+
+            

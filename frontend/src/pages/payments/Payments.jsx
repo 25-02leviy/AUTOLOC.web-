@@ -76,7 +76,7 @@ export function Payments() {
       requiredWhen: (data) => data.paymentMethod !== "Espèces",
       helperText: "Obligatoire pour tous les modes sauf les espèces.",
     },
-    { name: "date", label: "Date du paiement", type: "date", required: true },
+    { name: "date", label: "Date du paiement", type: "date", max: dayjs().format("YYYY-MM-DD"), required: true },
   ];
 
   const handleSubmit = async (formData) => {

@@ -446,44 +446,62 @@ SELECT r.id,ROUND(r.totalAmount*0.30,2),'VIREMENT',CONCAT('ACTIF-',r.id),DATE_SU
 UPDATE rentals SET paidAmount=ROUND(totalAmount*0.30,2) WHERE status='EN_COURS' AND actualEndDate IS NULL AND startDate=DATE_SUB(CURDATE(), INTERVAL 2 DAY);
 UPDATE vehicle v JOIN rentals r ON r.vehicle_id=v.id SET v.status='LOUE' WHERE r.status='EN_COURS' AND r.actualEndDate IS NULL AND r.startDate=DATE_SUB(CURDATE(), INTERVAL 2 DAY);
 
--- 36 depenses de demonstration reparties sur plusieurs mois passes.
+-- Contrats clotures repartis sur les douze derniers mois pour les graphiques.
+-- Le retour effectif et le paiement restent toujours dans le passe.
+INSERT INTO rentals (client_id,vehicle_id,reservation_id,startDate,expectedEndDate,actualEndDate,startMileage,endMileage,dailyRate,totalAmount,paidAmount,status,createdAt)
+SELECT c.id,v.id,NULL,
+  DATE_SUB(DATE_SUB(CURDATE(), INTERVAL 7 DAY), INTERVAL MOD(CAST(SUBSTRING(v.plateNumber,6) AS UNSIGNED)-39,12) MONTH),
+  DATE_SUB(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL MOD(CAST(SUBSTRING(v.plateNumber,6) AS UNSIGNED)-39,12) MONTH),
+  DATE_SUB(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL MOD(CAST(SUBSTRING(v.plateNumber,6) AS UNSIGNED)-39,12) MONTH),
+  v.mileage,v.mileage+120,v.dailyRate,v.dailyRate*3,v.dailyRate*3,'TERMINEE',
+  DATE_SUB(DATE_SUB(NOW(), INTERVAL 7 DAY), INTERVAL MOD(CAST(SUBSTRING(v.plateNumber,6) AS UNSIGNED)-39,12) MONTH)
+FROM vehicle v JOIN client c ON c.email=CONCAT('client',LPAD(CAST(SUBSTRING(v.plateNumber,6) AS UNSIGNED),3,'0'),'@example.test')
+WHERE v.plateNumber BETWEEN 'DEMO-0039' AND 'DEMO-0056' ORDER BY v.id;
+SET @recentRental0 = LAST_INSERT_ID();
+
+INSERT INTO payments (rental_id,amount,paymentMethod,reference,date,received_by_user_id,createdAt)
+SELECT r.id,r.totalAmount,'VIREMENT',CONCAT('RECENT-',r.id),r.actualEndDate,
+  (SELECT id FROM `user` WHERE role='MANAGER' ORDER BY id LIMIT 1),r.actualEndDate
+FROM rentals r WHERE r.id BETWEEN @recentRental0 AND @recentRental0+17 ORDER BY r.id;
+
+-- 36 depenses fictives : environ 30 % des encaissements des mois concernes.
 INSERT INTO expense (amount,category,date) VALUES
-(75.00,'Entretien',DATE_SUB(CURDATE(), INTERVAL 10 DAY)),
-(212.00,'Carburant',DATE_SUB(CURDATE(), INTERVAL 27 DAY)),
-(349.00,'Réparation',DATE_SUB(CURDATE(), INTERVAL 44 DAY)),
-(486.00,'Assurance',DATE_SUB(CURDATE(), INTERVAL 61 DAY)),
-(623.00,'Frais administratifs',DATE_SUB(CURDATE(), INTERVAL 78 DAY)),
-(760.00,'Nettoyage',DATE_SUB(CURDATE(), INTERVAL 95 DAY)),
-(897.00,'Entretien',DATE_SUB(CURDATE(), INTERVAL 112 DAY)),
-(1034.00,'Carburant',DATE_SUB(CURDATE(), INTERVAL 129 DAY)),
-(1171.00,'Réparation',DATE_SUB(CURDATE(), INTERVAL 146 DAY)),
-(108.00,'Assurance',DATE_SUB(CURDATE(), INTERVAL 163 DAY)),
-(245.00,'Frais administratifs',DATE_SUB(CURDATE(), INTERVAL 180 DAY)),
-(382.00,'Nettoyage',DATE_SUB(CURDATE(), INTERVAL 197 DAY)),
-(519.00,'Entretien',DATE_SUB(CURDATE(), INTERVAL 214 DAY)),
-(656.00,'Carburant',DATE_SUB(CURDATE(), INTERVAL 231 DAY)),
-(793.00,'Réparation',DATE_SUB(CURDATE(), INTERVAL 248 DAY)),
-(930.00,'Assurance',DATE_SUB(CURDATE(), INTERVAL 265 DAY)),
-(1067.00,'Frais administratifs',DATE_SUB(CURDATE(), INTERVAL 282 DAY)),
-(1204.00,'Nettoyage',DATE_SUB(CURDATE(), INTERVAL 299 DAY)),
-(141.00,'Entretien',DATE_SUB(CURDATE(), INTERVAL 316 DAY)),
-(278.00,'Carburant',DATE_SUB(CURDATE(), INTERVAL 333 DAY)),
-(415.00,'Réparation',DATE_SUB(CURDATE(), INTERVAL 350 DAY)),
-(552.00,'Assurance',DATE_SUB(CURDATE(), INTERVAL 367 DAY)),
-(689.00,'Frais administratifs',DATE_SUB(CURDATE(), INTERVAL 384 DAY)),
-(826.00,'Nettoyage',DATE_SUB(CURDATE(), INTERVAL 401 DAY)),
-(963.00,'Entretien',DATE_SUB(CURDATE(), INTERVAL 418 DAY)),
-(1100.00,'Carburant',DATE_SUB(CURDATE(), INTERVAL 435 DAY)),
-(1237.00,'Réparation',DATE_SUB(CURDATE(), INTERVAL 452 DAY)),
-(174.00,'Assurance',DATE_SUB(CURDATE(), INTERVAL 469 DAY)),
-(311.00,'Frais administratifs',DATE_SUB(CURDATE(), INTERVAL 486 DAY)),
-(448.00,'Nettoyage',DATE_SUB(CURDATE(), INTERVAL 503 DAY)),
-(585.00,'Entretien',DATE_SUB(CURDATE(), INTERVAL 520 DAY)),
-(722.00,'Carburant',DATE_SUB(CURDATE(), INTERVAL 537 DAY)),
-(859.00,'Réparation',DATE_SUB(CURDATE(), INTERVAL 554 DAY)),
-(996.00,'Assurance',DATE_SUB(CURDATE(), INTERVAL 571 DAY)),
-(1133.00,'Frais administratifs',DATE_SUB(CURDATE(), INTERVAL 588 DAY)),
-(1270.00,'Nettoyage',DATE_SUB(CURDATE(), INTERVAL 605 DAY));
+(85.80,'Entretien','2022-03-10'),
+(85.80,'Carburant','2022-03-11'),
+(85.80,'Réparation','2022-03-12'),
+(85.80,'Assurance','2022-03-13'),
+(103.27,'Entretien','2022-06-10'),
+(103.27,'Carburant','2022-06-11'),
+(103.27,'Réparation','2022-06-12'),
+(103.27,'Assurance','2022-06-13'),
+(121.50,'Entretien','2022-09-10'),
+(121.50,'Carburant','2022-09-11'),
+(121.50,'Réparation','2022-09-12'),
+(121.50,'Assurance','2022-09-13'),
+(49.14,'Entretien','2022-12-10'),
+(49.14,'Carburant','2022-12-11'),
+(49.14,'Réparation','2022-12-12'),
+(49.14,'Assurance','2022-12-13'),
+(101.70,'Entretien','2023-03-10'),
+(101.70,'Carburant','2023-03-11'),
+(101.70,'Réparation','2023-03-12'),
+(101.70,'Assurance','2023-03-13'),
+(120.22,'Entretien','2023-06-10'),
+(120.22,'Carburant','2023-06-11'),
+(120.22,'Réparation','2023-06-12'),
+(120.22,'Assurance','2023-06-13'),
+(128.25,'Entretien','2023-09-10'),
+(128.25,'Carburant','2023-09-11'),
+(128.25,'Réparation','2023-09-12'),
+(128.25,'Assurance','2023-09-13'),
+(44.01,'Entretien','2023-12-10'),
+(44.01,'Carburant','2023-12-11'),
+(44.01,'Réparation','2023-12-12'),
+(44.01,'Assurance','2023-12-13'),
+((SELECT ROUND(COALESCE(SUM(amount),0)*0.30/4,2) FROM payments WHERE reference LIKE 'ACTIF-%'),'Entretien',CURDATE()),
+((SELECT ROUND(COALESCE(SUM(amount),0)*0.30/4,2) FROM payments WHERE reference LIKE 'ACTIF-%'),'Carburant',CURDATE()),
+((SELECT ROUND(COALESCE(SUM(amount),0)*0.30/4,2) FROM payments WHERE reference LIKE 'ACTIF-%'),'Réparation',CURDATE()),
+((SELECT ROUND(COALESCE(SUM(amount),0)*0.30/4,2) FROM payments WHERE reference LIKE 'ACTIF-%'),'Assurance',CURDATE());
 
 -- Journal fictif de demonstration : les details indiquent les donnees simulees.
 INSERT INTO activity_logs (user_id,action,details,ipAddress,createdAt) VALUES

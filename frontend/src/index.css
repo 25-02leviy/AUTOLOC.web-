@@ -515,6 +515,24 @@ a:hover {
   flex: 1;
 }
 
+.vehicle-pagination,
+.vehicle-pagination-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vehicle-pagination {
+  justify-content: space-between;
+  padding: 8px 0 20px;
+}
+
+.vehicle-pagination .btn-page {
+  margin-left: 0;
+}
+
+
 .page-header-row {
   display: flex;
   justify-content: space-between;
@@ -1819,6 +1837,19 @@ html {
   padding: 24px 0 8px;
   border-top: 1.5px dashed var(--border-medium);
   margin-top: 36px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+/* dans rentals.jsx liy559 */
+.section-transitional-divider1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 0 8px;
+  border-top: 1.5px dashed var(--border-medium);
+  margin-top: 16px;
   font-size: 10.5px;
   color: var(--ink-muted);
   letter-spacing: 0.08em;

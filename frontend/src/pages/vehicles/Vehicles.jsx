@@ -27,6 +27,7 @@ import {
   deleteVehicle,
   getCategories,
   getRentals,
+  getReservations,
 } from "../../services/domainServices";
 
 // Composants UI réutilisables
@@ -43,6 +44,8 @@ import { useToast } from "../../context/ToastContext";
 import { formatCurrency, getStatusBadge } from "../../utils/formatters";
 import { useAuth } from "../../context/authContext";
 
+const VEHICLES_PER_PAGE = 10;
+
 // =============================================================================
 // COMPOSANT PRINCIPAL
 // =============================================================================
@@ -55,6 +58,7 @@ export function Vehicles() {
   const { data: vehicles, loading: vLoading, reFetch: refetchVehicles } = useFetch(getVehicles);
   const { data: categories } = useFetch(getCategories);
   const { data: rentals } = useFetch(getRentals);
+  const { data: reservations } = useFetch(getReservations);
 
   // ---- État des filtres de la barre de filtrage ----
   const [selectedCatFilter, setSelectedCatFilter]       = useState("ALL");
@@ -63,6 +67,7 @@ export function Vehicles() {
   // ---- Mode d'affichage : "grid" (cartes CardP) ou "table" (tableau) ----
   // Par défaut on affiche les cartes pour mettre en valeur les véhicules
   const [viewMode, setViewMode] = useState("grid");
+  const [vehiclePage, setVehiclePage] = useState(1);
 
   // ---- États des modales ----
   const [showFormModal, setShowFormModal]     = useState(false);
@@ -211,10 +216,22 @@ export function Vehicles() {
     if (!vehicles) return [];
     return vehicles.filter((v) => {
       const matchCat  = selectedCatFilter   === "ALL" || v.categoryId === selectedCatFilter;
-      const matchStat = selectedStatusFilter === "ALL" || v.status    === selectedStatusFilter;
+      const hasActiveReservation = (reservations || []).some((reservation) =>
+        String(reservation.vehicleId) === String(v.id)
+        && ["EN_ATTENTE", "CONFIRMEE"].includes(reservation.status)
+      );
+      const matchStat = selectedStatusFilter === "ALL"
+        || (selectedStatusFilter === "AVEC_RESERVATION" ? hasActiveReservation : v.status === selectedStatusFilter);
       return matchCat && matchStat;
     });
-  }, [vehicles, selectedCatFilter, selectedStatusFilter]);
+  }, [vehicles, reservations, selectedCatFilter, selectedStatusFilter]);
+
+  const vehiclePageCount = Math.max(1, Math.ceil(filteredVehicles.length / VEHICLES_PER_PAGE));
+  const visiblePage = Math.min(vehiclePage, vehiclePageCount);
+  const visibleVehicles = filteredVehicles.slice(
+    (visiblePage - 1) * VEHICLES_PER_PAGE,
+    visiblePage * VEHICLES_PER_PAGE
+  );
 
   // =========================================================================
   // HANDLERS (actions utilisateur)
@@ -457,7 +474,7 @@ export function Vehicles() {
               id="vehicle-category-filter"
               name="categoryFilter"
               value={selectedCatFilter}
-              onChange={(e) => setSelectedCatFilter(e.target.value)}
+              onChange={(e) => { setSelectedCatFilter(e.target.value); setVehiclePage(1); }}
               className="form-control-sm"
             >
               <option value="ALL">Toutes les catégories ({vehicles?.length})</option>
@@ -476,7 +493,7 @@ export function Vehicles() {
               id="vehicle-status-filter"
               name="statusFilter"
               value={selectedStatusFilter}
-              onChange={(e) => setSelectedStatusFilter(e.target.value)}
+              onChange={(e) => { setSelectedStatusFilter(e.target.value); setVehiclePage(1); }}
               className="form-control-sm"
             >
               <option value="ALL">Tous les statuts</option>
@@ -484,6 +501,7 @@ export function Vehicles() {
               <option value="LOUE">LOUÉ</option>
               <option value="EN_MAINTENANCE">EN MAINTENANCE</option>
               <option value="RESERVE">RÉSERVÉ</option>
+              <option value="AVEC_RESERVATION">AVEC RÉSERVATION ACTIVE</option>
             </select>
           </div>
 
@@ -495,6 +513,7 @@ export function Vehicles() {
               onClick={() => {
                 setSelectedCatFilter("ALL");
                 setSelectedStatusFilter("ALL");
+                setVehiclePage(1);
               }}
             >
               Réinitialiser filtres
@@ -509,11 +528,7 @@ export function Vehicles() {
           ----------------------------------------------------------------- */}
 
       {viewMode === "grid" ? (
-        /*
-         * MODE GRILLE — Chaque véhicule est affiché sous forme de CardP animée.
-         * Les cartes sont disposées en flex-wrap avec espacement uniforme.
-         * L'image du véhicule est affichée au centre de chaque carte.
-         */
+        <>
         <div
           className="vehicles-card-grid"
           style={{
@@ -532,7 +547,7 @@ export function Vehicles() {
               </p>
             </div>
           ) : (
-            filteredVehicles.map((v) => {
+            visibleVehicles.map((v) => {
               // Retrouve l'objet catégorie complet pour afficher son nom dans la carte
               const cat = categories?.find((c) => c.id === v.categoryId);
 
@@ -561,7 +576,7 @@ export function Vehicles() {
                     className="card-action-overlay"
                     style={{
                       position: "absolute",
-                      top: "calc(15% + 8px)",   /* Aligné avec le haut de la .card (margin-top: 15%) */
+                      top: "calc(15% + 8px)",
                       right: "8px",
                       display: "flex",
                       flexDirection: "column",
@@ -622,6 +637,21 @@ export function Vehicles() {
             })
           )}
         </div>
+        {filteredVehicles.length > 0 && (
+          <nav className="vehicle-pagination" aria-label="Pagination des véhicules">
+            <span className="text-muted">
+              {((visiblePage - 1) * VEHICLES_PER_PAGE) + 1}–{Math.min(visiblePage * VEHICLES_PER_PAGE, filteredVehicles.length)} sur {filteredVehicles.length} véhicules
+            </span>
+            <div className="vehicle-pagination-controls">
+              <button type="button" className="btn-page" disabled={visiblePage === 1}
+                onClick={() => setVehiclePage(visiblePage - 1)}>Précédent</button>
+              <span aria-live="polite">Page {visiblePage} / {vehiclePageCount}</span>
+              <button type="button" className="btn-page" disabled={visiblePage === vehiclePageCount}
+                onClick={() => setVehiclePage(visiblePage + 1)}>Suivant</button>
+            </div>
+          </nav>
+        )}
+        </>
       ) : (
         /*
          * MODE TABLEAU — Affichage classique via le composant TableUI réutilisable.
@@ -630,6 +660,7 @@ export function Vehicles() {
         <TableUI
           columns={columns}
           data={filteredVehicles}
+          dataPerPageDefault={VEHICLES_PER_PAGE}
           actions={actions}
           exportFilename="flotte_vehicules"
           title={`Véhicules Référencés (${filteredVehicles.length})`}

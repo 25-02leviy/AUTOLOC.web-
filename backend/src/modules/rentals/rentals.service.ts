@@ -242,6 +242,21 @@ export class RentalsService {
   async update(id: number, dto: UpdateRentalDto): Promise<Rental> {
     const rental = await this.findOne(id);
 
+    if (dto.actualEndDate) {
+      const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Port-au-Prince',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+      if (dto.actualEndDate > today) {
+        throw new BadRequestException('La date de retour ne peut pas être dans le futur.');
+      }
+      if (dto.actualEndDate < rental.startDate) {
+        throw new BadRequestException('La date de retour ne peut pas précéder la date de départ.');
+      }
+    }
+
     // Enregistrement du retour de véhicule (clôture)
     if (dto.status === RentalStatus.TERMINEE || dto.endMileage !== undefined) {
       const vehicle = await this.vehicleRepo.findOne({ where: { id: rental.vehicleId } });

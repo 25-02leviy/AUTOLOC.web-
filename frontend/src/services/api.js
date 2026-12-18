@@ -388,10 +388,13 @@ const api = {
     update: async (id, data) => response(mapReservation(await request(`/reservations/${id}`, {
       method: "PATCH",
       body: {
-        ...data,
+        // N'envoie que les champs éditables; estimatedAmount est calculé par le serveur.
         ...(data.clientId !== undefined ? { clientId: numberValue(data.clientId, "Le client") } : {}),
         ...(data.vehicleId !== undefined ? { vehicleId: numberValue(data.vehicleId, "Le véhicule") } : {}),
+        ...(data.startDate !== undefined ? { startDate: data.startDate } : {}),
+        ...(data.endDate !== undefined ? { endDate: data.endDate } : {}),
         ...(data.dailyRate !== undefined ? { dailyRate: numberValue(data.dailyRate, "Le tarif journalier") } : {}),
+        ...(data.status !== undefined ? { status: data.status } : {}),
       },
     }))),
     cancel: async (id) => response(mapReservation(await request(`/reservations/${id}`, {

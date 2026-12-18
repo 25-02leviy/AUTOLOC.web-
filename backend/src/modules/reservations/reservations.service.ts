@@ -199,6 +199,14 @@ export class ReservationsService {
       );
     }
 
+    const startDate = dto.startDate || reservation.startDate;
+    const endDate = dto.endDate || reservation.endDate;
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (end < start) {
+      throw new BadRequestException('La date de fin ne peut pas précéder la date de début.');
+    }
+
     // Si on confirme la réservation, vérifier à nouveau la disponibilité du véhicule
     if (dto.status === ReservationStatus.CONFIRMEE) {
       const start = dto.startDate || reservation.startDate;
@@ -214,6 +222,11 @@ export class ReservationsService {
     }
 
     Object.assign(reservation, dto);
+    if (dto.startDate || dto.endDate || dto.dailyRate !== undefined) {
+      const diffTime = end.getTime() - start.getTime();
+      const diffDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+      reservation.estimatedAmount = Number((diffDays * Number(dto.dailyRate ?? reservation.dailyRate)).toFixed(2));
+    }
     return this.reservationRepo.save(reservation);
   }
 

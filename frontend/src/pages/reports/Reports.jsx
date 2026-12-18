@@ -96,22 +96,23 @@ export function Reports() {
 
   const exportAllStatsCSV = () => {
     const csvContent =
-      "data:text/csv;charset=utf-8," +
-      "Indicateur,Valeur\n" +
+      "\uFEFFIndicateur,Valeur\r\n" +
       `Chiffre d'Affaires Total,$${metrics?.totalRevenue}\n` +
       `Total Dépenses,$${metrics?.totalExpenses}\n` +
       `Bénéfice Estimé,$${metrics?.estimatedProfit}\n` +
       `Total Véhicules,${metrics?.totalVehicles}\n` +
       `Locations Actives,${activeRentalsCount}\n` +
-      `Locations Clôturées,${completedRentalsCount}\n`;
+      `Locations Clôturées,${completedRentalsCount}\r\n`;
 
-    const encodedUri = encodeURI(csvContent);
+    const csvBlob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const encodedUri = URL.createObjectURL(csvBlob);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
     link.setAttribute("download", `rapport_activite_autoloc_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(encodedUri);
   };
 
   const statusDistribution = [

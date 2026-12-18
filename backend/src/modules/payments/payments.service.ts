@@ -28,6 +28,16 @@ export class PaymentsService {
    * Enregistrer un paiement lié à un contrat de location.
    */
   async create(dto: CreatePaymentDto, userId?: number): Promise<Payment> {
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Port-au-Prince',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    if (dto.date > today) {
+      throw new BadRequestException('La date du paiement ne peut pas être dans le futur.');
+    }
+
     if (
       ![
         PaymentMethod.ESPECES,
